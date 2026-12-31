@@ -293,10 +293,18 @@
     display: block;
 }
 
-.mp-theme-editor-wrap .CodeMirror {
+.mp-theme-editor {
+    height: 100%;
+    min-height: 0;
+}
+
+.mp-theme-editor .cm-editor {
+    height: 100%;
+}
+
+.mp-theme-editor .cm-scroller {
     font-family: SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace;
     font-size: 13px;
-    height: 100%;
     line-height: 1.5;
 }
 

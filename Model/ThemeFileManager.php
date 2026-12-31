@@ -52,15 +52,15 @@ class ThemeFileManager
     private const LANGUAGE_BY_EXTENSION = [
         'xml' => 'xml',
         'svg' => 'xml',
-        'phtml' => 'application/x-httpd-php',
-        'php' => 'application/x-httpd-php',
-        'html' => 'htmlmixed',
-        'htm' => 'htmlmixed',
+        'phtml' => 'php',
+        'php' => 'php',
+        'html' => 'html',
+        'htm' => 'html',
         'css' => 'css',
-        'less' => 'text/x-less',
-        'scss' => 'text/x-scss',
+        'less' => 'less',
+        'scss' => 'scss',
         'js' => 'javascript',
-        'json' => 'application/json',
+        'json' => 'json',
         'md' => 'markdown'
     ];
 

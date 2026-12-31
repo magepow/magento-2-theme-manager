@@ -55,7 +55,9 @@ $isReadOnly = $block->isThemeReadOnly() || !$block->canSave();
                 <p><?= $block->escapeHtml(__('Select a file from the tree to start editing.')) ?></p>
             </div>
             <div class="mp-theme-editor-wrap">
-                <textarea id="mp-theme-editor-textarea" aria-label="<?= $block->escapeHtmlAttr(__('File content')) ?>"></textarea>
+                <div id="mp-theme-editor"
+                     class="mp-theme-editor"
+                     aria-label="<?= $block->escapeHtmlAttr(__('File content')) ?>"></div>
             </div>
         </section>
     </div>

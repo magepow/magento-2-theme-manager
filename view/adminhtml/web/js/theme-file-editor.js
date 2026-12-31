@@ -1,26 +1,7 @@
 define([
     'jquery',
-    'Magepow_Theme/js/vendor/codemirror/lib/codemirror',
-    'Magepow_Theme/js/vendor/codemirror/mode/xml/xml',
-    'Magepow_Theme/js/vendor/codemirror/mode/javascript/javascript',
-    'Magepow_Theme/js/vendor/codemirror/mode/css/css',
-    'Magepow_Theme/js/vendor/codemirror/mode/htmlmixed/htmlmixed',
-    'Magepow_Theme/js/vendor/codemirror/mode/clike/clike',
-    'Magepow_Theme/js/vendor/codemirror/mode/php/php',
-    'Magepow_Theme/js/vendor/codemirror/mode/markdown/markdown',
-    'Magepow_Theme/js/vendor/codemirror/addon/edit/matchbrackets',
-    'Magepow_Theme/js/vendor/codemirror/addon/edit/closebrackets',
-    'Magepow_Theme/js/vendor/codemirror/addon/comment/comment',
-    'Magepow_Theme/js/vendor/codemirror/addon/search/searchcursor',
-    'Magepow_Theme/js/vendor/codemirror/addon/search/search',
-    'Magepow_Theme/js/vendor/codemirror/addon/dialog/dialog',
-    'Magepow_Theme/js/vendor/codemirror/addon/fold/foldcode',
-    'Magepow_Theme/js/vendor/codemirror/addon/fold/foldgutter',
-    'Magepow_Theme/js/vendor/codemirror/addon/fold/brace-fold',
-    'Magepow_Theme/js/vendor/codemirror/addon/fold/comment-fold',
-    'Magepow_Theme/js/vendor/codemirror/addon/fold/xml-fold',
-    'Magepow_Theme/js/vendor/codemirror/addon/fold/indent-fold'
-], function ($, CodeMirror) {
+    'Magepow_Theme/js/vendor/codemirror6/codemirror6.bundle'
+], function ($, MagepowCodeMirror) {
     'use strict';
 
     return function (config, element) {
@@ -51,7 +32,7 @@ define([
             $saveBtn = $root.find('#mp-theme-save'),
             $reloadBtn = $root.find('#mp-theme-reload'),
             $cacheBtn = $root.find('#mp-theme-clear-cache'),
-            textarea = document.getElementById('mp-theme-editor-textarea'),
+            editorContainer = document.getElementById('mp-theme-editor'),
             writeAllowed = !config.readOnly && !!config.canSave,
             currentFile = null,
             dirty = false,
@@ -59,43 +40,20 @@ define([
             saving = false,
             clearingCache = false,
             loadToken = 0,
-            editor;
+            editorView;
 
-        if (!textarea) {
+        if (!editorContainer || !MagepowCodeMirror) {
             return;
         }
 
-        editor = CodeMirror.fromTextArea(textarea, {
-            mode: null,
-            theme: 'eclipse',
-            lineNumbers: true,
-            lineWrapping: false,
-            indentUnit: 4,
-            tabSize: 4,
-            indentWithTabs: false,
-            matchBrackets: true,
-            autoCloseBrackets: true,
-            foldGutter: true,
-            gutters: ['CodeMirror-linenumbers', 'CodeMirror-foldgutter'],
-            readOnly: true,
-            extraKeys: {
-                'Ctrl-S': function () {
-                    saveFile();
-                    return false;
-                },
-                'Cmd-S': function () {
-                    saveFile();
-                    return false;
-                },
-                'Ctrl-F': 'findPersistent',
-                'Cmd-F': 'findPersistent',
-                'Shift-Ctrl-F': 'findPersistent',
-                'Shift-Cmd-F': 'findPersistent',
-                'Ctrl-H': 'replace',
-                'Cmd-Alt-F': 'replace',
-                'Ctrl-/': 'toggleComment',
-                'Cmd-/': 'toggleComment'
-            }
+        editorView = new MagepowCodeMirror.EditorView({
+            state: MagepowCodeMirror.createEditorState({
+                doc: '',
+                language: null,
+                readOnly: true,
+                onUpdate: handleEditorUpdate
+            }),
+            parent: editorContainer
         });
 
         if (!config.canSave || config.readOnly) {
@@ -163,14 +121,31 @@ define([
             $cacheBtn.prop('disabled', saving || clearingCache);
         }
 
-        function updateCursor() {
+        function handleEditorUpdate(update) {
+            if (update.docChanged && !suppressChange && currentFile && !isFileReadOnly(currentFile)) {
+                if (!dirty) {
+                    dirty = true;
+                    updateDirtyUi();
+                    updateToolbar();
+                }
+            }
+
+            if (update.selectionSet || update.docChanged) {
+                updateCursor(update.view);
+            }
+        }
+
+        function updateCursor(view) {
             if (!currentFile) {
                 $cursor.text('');
                 return;
             }
 
-            var cursor = editor.getCursor();
-            $cursor.text('Ln ' + (cursor.line + 1) + ', Col ' + (cursor.ch + 1));
+            var state = view ? view.state : editorView.state,
+                head = state.selection.main.head,
+                line = state.doc.lineAt(head);
+
+            $cursor.text('Ln ' + line.number + ', Col ' + (head - line.from + 1));
         }
 
         function confirmDiscard() {
@@ -407,12 +382,14 @@ define([
         function applyLoadedFile(file) {
             currentFile = file;
             suppressChange = true;
-            editor.setOption('mode', file.language || null);
-            editor.setValue(file.content || '');
-            editor.clearHistory();
+            editorView.setState(MagepowCodeMirror.createEditorState({
+                doc: file.content || '',
+                language: file.language || null,
+                readOnly: isFileReadOnly(file),
+                onUpdate: handleEditorUpdate
+            }));
             suppressChange = false;
             dirty = false;
-            editor.setOption('readOnly', isFileReadOnly(file));
 
             $panel.addClass('mp-has-file');
             $currentPath.text(file.path).attr('title', file.path);
@@ -420,8 +397,8 @@ define([
             markSelected(file.path);
             updateDirtyUi();
             updateToolbar();
-            updateCursor();
-            editor.refresh();
+            updateCursor(editorView);
+            editorView.requestMeasure();
 
             if (!writeAllowed) {
                 setStatus('File opened in read-only mode.');
@@ -431,7 +408,7 @@ define([
                 setStatus('File loaded.');
             }
 
-            editor.focus();
+            editorView.focus();
         }
 
         function loadFileByPath(path, skipConfirm) {
@@ -472,7 +449,7 @@ define([
 
             if (currentFile && currentFile.path === entry.path) {
                 markSelected(entry.path);
-                editor.focus();
+                editorView.focus();
                 return;
             }
 
@@ -485,7 +462,7 @@ define([
             }
 
             var filePath = currentFile.path,
-                submittedContent = editor.getValue();
+                submittedContent = editorView.state.doc.toString();
 
             saving = true;
             updateToolbar();
@@ -508,10 +485,10 @@ define([
 
                 if (currentFile && currentFile.path === filePath) {
                     currentFile = response.file;
-                    dirty = editor.getValue() !== submittedContent;
-                    editor.setOption('readOnly', isFileReadOnly(currentFile));
+                    dirty = editorView.state.doc.toString() !== submittedContent;
+                    MagepowCodeMirror.setReadOnly(editorView, isFileReadOnly(currentFile));
                     updateDirtyUi();
-                    updateCursor();
+                    updateCursor(editorView);
                     setStatus('Saved ' + filePath + '.');
                 } else {
                     setStatus('Saved ' + filePath + '.');
@@ -583,18 +560,6 @@ define([
         $reloadBtn.on('click', reloadFile);
         $cacheBtn.on('click', clearCache);
         $filter.on('input', applyFilter);
-
-        editor.on('change', function () {
-            if (suppressChange || !currentFile || isFileReadOnly(currentFile)) {
-                return;
-            }
-
-            dirty = true;
-            updateDirtyUi();
-            updateToolbar();
-        });
-
-        editor.on('cursorActivity', updateCursor);
 
         $(window).on('beforeunload', function () {
             if (dirty) {

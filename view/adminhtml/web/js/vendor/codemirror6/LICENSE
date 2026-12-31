@@ -1,6 +1,45 @@
+CodeMirror 6 admin file editor bundle
+=====================================
+
+This bundle includes the following MIT-licensed packages:
+
+- codemirror
+- @codemirror/autocomplete
+- @codemirror/commands
+- @codemirror/lang-css
+- @codemirror/lang-html
+- @codemirror/lang-javascript
+- @codemirror/lang-json
+- @codemirror/lang-less
+- @codemirror/lang-markdown
+- @codemirror/lang-php
+- @codemirror/lang-sass
+- @codemirror/lang-xml
+- @codemirror/language
+- @codemirror/lint
+- @codemirror/search
+- @codemirror/state
+- @codemirror/streamparser
+- @codemirror/view
+- @lezer/common
+- @lezer/css
+- @lezer/highlight
+- @lezer/html
+- @lezer/javascript
+- @lezer/json
+- @lezer/lr
+- @lezer/markdown
+- @lezer/php
+- @lezer/sass
+- @lezer/xml
+- @marijn/find-cluster-break
+- crelt
+- style-mod
+- w3c-keyname
+
 MIT License
 
-Copyright (C) 2017 by Marijn Haverbeke <marijn@haverbeke.berlin> and others
+Copyright (C) 2018-2021 by Marijn Haverbeke <marijn@haverbeke.berlin> and others
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

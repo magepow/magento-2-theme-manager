@@ -2,10 +2,6 @@
 <page xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="urn:magento:framework:View/Layout/etc/page_configuration.xsd">
     <head>
         <title>Theme Files</title>
-        <css src="Magepow_Theme::css/vendor/codemirror/codemirror.css"/>
-        <css src="Magepow_Theme::css/vendor/codemirror/addon/dialog.css"/>
-        <css src="Magepow_Theme::css/vendor/codemirror/addon/foldgutter.css"/>
-        <css src="Magepow_Theme::css/vendor/codemirror/theme/eclipse.css"/>
         <css src="Magepow_Theme::css/theme-file-editor.css"/>
     </head>
     <body>
