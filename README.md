@@ -3,7 +3,7 @@
 ## Manage Theme for Magento 2 Extension
 Magento website is built to allow creating multiple themes at the same time. However, according to that the management, editing and updating will encounter some difficulties.
 
-**Magento 2 Manage Theme by Magepow** will help you fix that. Explore the professional features of Manage Theme extension to make your project perfect.
+**Magento 2 Manage Theme by Magepow** will help you fix that. Explore the professional features of Manage Theme extension to make your project perfect — from creating child themes to editing theme files directly in the admin panel with a modern code editor.
 
 [![Latest Stable Version](https://poser.pugx.org/magepow/theme/v/stable)](https://packagist.org/packages/magepow/theme)
 [![Total Downloads](https://poser.pugx.org/magepow/theme/downloads)](https://packagist.org/packages/magepow/theme)
@@ -38,6 +38,16 @@ Go to “Manage Theme”, choose “Add new theme” and customize properties
 
 ![magento2-manage-theme-pro-properties](media/magento2-manage-theme-properties.png?raw=true)
 
+#### Edit Theme Files from Admin Panel
+
+Manage Theme also includes a built-in code editor, so you can review and customize your custom theme without FTP or SSH access.
+
+Open **Edit Files** from the Manage Theme grid or **Edit Theme Files** on the theme edit page to browse the theme directory and edit files with syntax highlighting powered by Monaco Editor. All editor assets and language workers are bundled locally with the module, so the editor works without an external CDN.
+
+Changes are saved directly to `app/design/frontend/{Vendor}/{theme}`. Default Magento themes and themes located outside `app/design/frontend` are read-only. The editor supports common theme files (`.xml`, `.phtml`, `.php`, `.html`, `.htm`, `.css`, `.less`, `.scss`, `.js`, `.json`, `.csv`, `.txt`, `.md`, `.svg`) up to 2 MB per file, keeps up to 20 automatic backups per file, warns about unsaved changes, supports `Ctrl/Cmd + S` to save, detects file conflicts, and lets you clear Magento cache from the same screen.
+
+![magento2-manage-theme-editor](media/magento2-manage-theme-editor.png?raw=true)
+
 ### Highlight Features
 
 - Create a child theme from the Magento admin panel
@@ -45,6 +55,14 @@ Go to “Manage Theme”, choose “Add new theme” and customize properties
 - Not limited to parent topics
 
 - Customize name, type, parent, title with one easy step
+
+- Edit theme files directly from the Magento admin panel with Monaco Editor syntax highlighting
+
+- Browse the theme file tree, filter files, and open files for quick editing
+
+- Save, reload, clear Magento cache, and keep automatic backups (up to 20 versions per file)
+
+- Read-only protection for default/core themes and themes outside `app/design/frontend`
 
 - Easy to use and install
 
@@ -59,6 +77,13 @@ Run the following command in Magento 2 root folder:
 composer require magepow/theme
 php bin/magento module:enable Magepow_Theme
 ```
+
+#### Edit Theme Files from Admin Panel
+
+1. Go to **Magepow > Manage Theme**.
+2. Click **Edit Files** on the theme row, or open a theme and click **Edit Theme Files**.
+3. Select a file from the file tree, edit its content, and click **Save** (or press `Ctrl/Cmd + S`).
+4. Use **Reload** to reopen the saved file or **Clear Cache** to flush Magento cache after changes.
 
 ## Donation
 
