@@ -1,6 +1,4 @@
-[<img src="https://github.com/magepow/themeforest/blob/master/shopify/shopify_affiliate.jpg" >](https://shopify.pxf.io/VyL446)
-
-## Manage Theme for Magento 2 Extension
+# Manage Theme for Magento 2 Extension
 Magento website is built to allow creating multiple themes at the same time. However, according to that the management, editing and updating will encounter some difficulties.
 
 **Magento 2 Manage Theme by Magepow** will help you fix that. Explore the professional features of Manage Theme extension to make your project perfect — from creating child themes to editing theme files directly in the admin panel with a modern code editor.
