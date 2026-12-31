@@ -1,0 +1,15 @@
+{
+  "name": "magepow-theme-monaco",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "monaco-editor": "0.58.0"
+  },
+  "devDependencies": {
+    "esbuild": "0.28.2"
+  }
+}

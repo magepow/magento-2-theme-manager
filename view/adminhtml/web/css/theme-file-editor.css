@@ -296,16 +296,11 @@
 .mp-theme-editor {
     height: 100%;
     min-height: 0;
+    position: relative;
 }
 
-.mp-theme-editor .cm-editor {
+.mp-theme-editor .monaco-editor {
     height: 100%;
-}
-
-.mp-theme-editor .cm-scroller {
-    font-family: SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace;
-    font-size: 13px;
-    line-height: 1.5;
 }
 
 .mp-theme-files__footer {

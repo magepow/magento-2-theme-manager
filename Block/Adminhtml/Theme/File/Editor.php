@@ -85,7 +85,14 @@ class Editor extends Template
             'treeUrl' => $this->getUrl('magepowtheme/file/tree'),
             'readUrl' => $this->getUrl('magepowtheme/file/read'),
             'saveUrl' => $this->getUrl('magepowtheme/file/save'),
-            'clearCacheUrl' => $this->getUrl('magepowtheme/file/clearCache')
+            'clearCacheUrl' => $this->getUrl('magepowtheme/file/clearCache'),
+            'monacoWorkers' => [
+                'editor' => $this->getViewFileUrl('Magepow_Theme::js/vendor/monaco/editor.worker.min.js'),
+                'json' => $this->getViewFileUrl('Magepow_Theme::js/vendor/monaco/json.worker.min.js'),
+                'css' => $this->getViewFileUrl('Magepow_Theme::js/vendor/monaco/css.worker.min.js'),
+                'html' => $this->getViewFileUrl('Magepow_Theme::js/vendor/monaco/html.worker.min.js'),
+                'typescript' => $this->getViewFileUrl('Magepow_Theme::js/vendor/monaco/ts.worker.min.js')
+            ]
         ];
 
         $json = json_encode(

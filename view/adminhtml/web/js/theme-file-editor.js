@@ -1,7 +1,7 @@
 define([
     'jquery',
-    'Magepow_Theme/js/vendor/codemirror6/codemirror6.bundle'
-], function ($, MagepowCodeMirror) {
+    'require'
+], function ($, require) {
     'use strict';
 
     return function (config, element) {
@@ -19,7 +19,8 @@ define([
             treeUrl: '',
             readUrl: '',
             saveUrl: '',
-            clearCacheUrl: ''
+            clearCacheUrl: '',
+            monacoWorkers: {}
         }, config || {});
 
         var $tree = $root.find('#mp-theme-tree'),
@@ -40,21 +41,13 @@ define([
             saving = false,
             clearingCache = false,
             loadToken = 0,
-            editorView;
+            monaco = null,
+            monacoPromise = null,
+            editor = null;
 
-        if (!editorContainer || !MagepowCodeMirror) {
+        if (!editorContainer) {
             return;
         }
-
-        editorView = new MagepowCodeMirror.EditorView({
-            state: MagepowCodeMirror.createEditorState({
-                doc: '',
-                language: null,
-                readOnly: true,
-                onUpdate: handleEditorUpdate
-            }),
-            parent: editorContainer
-        });
 
         if (!config.canSave || config.readOnly) {
             $saveBtn.hide();
@@ -121,31 +114,139 @@ define([
             $cacheBtn.prop('disabled', saving || clearingCache);
         }
 
-        function handleEditorUpdate(update) {
-            if (update.docChanged && !suppressChange && currentFile && !isFileReadOnly(currentFile)) {
+        function getMonacoLanguage(language) {
+            switch (language) {
+                case 'php':
+                case 'html':
+                case 'xml':
+                case 'css':
+                case 'less':
+                case 'scss':
+                case 'javascript':
+                case 'json':
+                case 'markdown':
+                    return language;
+                default:
+                    return 'plaintext';
+            }
+        }
+
+        function getWorkerUrl(label) {
+            var workers = config.monacoWorkers || {};
+
+            switch (label) {
+                case 'json':
+                    return workers.json || workers.editor;
+                case 'css':
+                case 'less':
+                case 'scss':
+                    return workers.css || workers.editor;
+                case 'html':
+                    return workers.html || workers.editor;
+                case 'javascript':
+                case 'typescript':
+                    return workers.typescript || workers.editor;
+                default:
+                    return workers.editor;
+            }
+        }
+
+        function setupMonacoEnvironment() {
+            window.MonacoEnvironment = {
+                getWorker: function (moduleId, label) {
+                    return new Worker(getWorkerUrl(label));
+                }
+            };
+        }
+
+        function loadMonaco() {
+            if (monaco) {
+                return $.Deferred().resolve(monaco).promise();
+            }
+
+            if (monacoPromise) {
+                return monacoPromise.promise();
+            }
+
+            setupMonacoEnvironment();
+            monacoPromise = $.Deferred();
+
+            var deferred = monacoPromise;
+
+            require(['Magepow_Theme/js/vendor/monaco/monaco.bundle.min'], function (loadedMonaco) {
+                monaco = loadedMonaco || window.MagepowMonaco;
+
+                if (!monaco || !monaco.editor) {
+                    monaco = null;
+                    monacoPromise = null;
+                    deferred.reject(new Error('Monaco Editor did not initialize.'));
+                    return;
+                }
+
+                deferred.resolve(monaco);
+            }, function () {
+                monacoPromise = null;
+                deferred.reject(new Error('Monaco Editor could not be loaded.'));
+            });
+
+            return deferred.promise();
+        }
+
+        function ensureEditor() {
+            if (editor) {
+                return;
+            }
+
+            editor = monaco.editor.create(editorContainer, {
+                value: '',
+                language: 'plaintext',
+                theme: 'vs',
+                automaticLayout: true,
+                fontSize: 13,
+                fontFamily: 'SFMono-Regular, Consolas, "Liberation Mono", Menlo, monospace',
+                lineHeight: 20,
+                tabSize: 4,
+                insertSpaces: true,
+                minimap: { enabled: false },
+                scrollBeyondLastLine: false,
+                wordWrap: 'off',
+                renderWhitespace: 'selection',
+                readOnly: true,
+                fixedOverflowWidgets: true,
+                scrollbar: { alwaysConsumeMouseWheel: false }
+            });
+
+            editor.onDidChangeModelContent(function () {
+                if (suppressChange || !currentFile || isFileReadOnly(currentFile)) {
+                    return;
+                }
+
                 if (!dirty) {
                     dirty = true;
                     updateDirtyUi();
                     updateToolbar();
                 }
-            }
+            });
 
-            if (update.selectionSet || update.docChanged) {
-                updateCursor(update.view);
-            }
+            editor.onDidChangeCursorPosition(function (event) {
+                updateCursor(event.position);
+            });
+
+            editor.addCommand(
+                monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyS,
+                function () {
+                    saveFile();
+                }
+            );
         }
 
-        function updateCursor(view) {
-            if (!currentFile) {
+        function updateCursor(position) {
+            if (!currentFile || !position) {
                 $cursor.text('');
                 return;
             }
 
-            var state = view ? view.state : editorView.state,
-                head = state.selection.main.head,
-                line = state.doc.lineAt(head);
-
-            $cursor.text('Ln ' + line.number + ', Col ' + (head - line.from + 1));
+            $cursor.text('Ln ' + position.lineNumber + ', Col ' + position.column);
         }
 
         function confirmDiscard() {
@@ -381,24 +482,34 @@ define([
 
         function applyLoadedFile(file) {
             currentFile = file;
-            suppressChange = true;
-            editorView.setState(MagepowCodeMirror.createEditorState({
-                doc: file.content || '',
-                language: file.language || null,
-                readOnly: isFileReadOnly(file),
-                onUpdate: handleEditorUpdate
-            }));
-            suppressChange = false;
-            dirty = false;
-
             $panel.addClass('mp-has-file');
             $currentPath.text(file.path).attr('title', file.path);
             $language.text(file.language_label || '');
             markSelected(file.path);
+
+            ensureEditor();
+
+            var model = monaco.editor.createModel(
+                    file.content || '',
+                    getMonacoLanguage(file.language)
+                ),
+                previousModel = editor.getModel();
+
+            suppressChange = true;
+            editor.setModel(model);
+            editor.updateOptions({ readOnly: isFileReadOnly(file) });
+            editor.setPosition({ lineNumber: 1, column: 1 });
+            editor.revealLine(1);
+            if (previousModel) {
+                previousModel.dispose();
+            }
+            suppressChange = false;
+
+            dirty = false;
             updateDirtyUi();
             updateToolbar();
-            updateCursor(editorView);
-            editorView.requestMeasure();
+            updateCursor(editor.getPosition());
+            editor.layout();
 
             if (!writeAllowed) {
                 setStatus('File opened in read-only mode.');
@@ -408,7 +519,7 @@ define([
                 setStatus('File loaded.');
             }
 
-            editorView.focus();
+            editor.focus();
         }
 
         function loadFileByPath(path, skipConfirm) {
@@ -417,28 +528,45 @@ define([
             }
 
             var token = ++loadToken;
-            setStatus('Loading ' + path + '...');
+            setStatus('Loading editor...');
 
-            requestJson(config.readUrl, 'GET', {
-                theme_id: config.themeId,
-                path: path
-            }).done(function (response) {
+            loadMonaco().done(function () {
                 if (token !== loadToken) {
                     return;
                 }
 
-                if (!response || !response.success || !response.file) {
-                    setStatus((response && response.message) || 'Unable to load file.', true);
-                    return;
-                }
+                setStatus('Loading ' + path + '...');
 
-                applyLoadedFile(response.file);
-            }).fail(function (xhr) {
+                requestJson(config.readUrl, 'GET', {
+                    theme_id: config.themeId,
+                    path: path
+                }).done(function (response) {
+                    if (token !== loadToken) {
+                        return;
+                    }
+
+                    if (!response || !response.success || !response.file) {
+                        setStatus((response && response.message) || 'Unable to load file.', true);
+                        return;
+                    }
+
+                    applyLoadedFile(response.file);
+                }).fail(function (xhr) {
+                    if (token !== loadToken) {
+                        return;
+                    }
+
+                    setStatus(getErrorMessage(xhr, 'Unable to load file.'), true);
+                });
+            }).fail(function (error) {
                 if (token !== loadToken) {
                     return;
                 }
 
-                setStatus(getErrorMessage(xhr, 'Unable to load file.'), true);
+                setStatus(
+                    (error && error.message) || 'Unable to load the code editor.',
+                    true
+                );
             });
         }
 
@@ -449,7 +577,9 @@ define([
 
             if (currentFile && currentFile.path === entry.path) {
                 markSelected(entry.path);
-                editorView.focus();
+                if (editor) {
+                    editor.focus();
+                }
                 return;
             }
 
@@ -462,7 +592,7 @@ define([
             }
 
             var filePath = currentFile.path,
-                submittedContent = editorView.state.doc.toString();
+                submittedContent = editor.getValue();
 
             saving = true;
             updateToolbar();
@@ -485,10 +615,10 @@ define([
 
                 if (currentFile && currentFile.path === filePath) {
                     currentFile = response.file;
-                    dirty = editorView.state.doc.toString() !== submittedContent;
-                    MagepowCodeMirror.setReadOnly(editorView, isFileReadOnly(currentFile));
+                    dirty = editor.getValue() !== submittedContent;
+                    editor.updateOptions({ readOnly: isFileReadOnly(currentFile) });
                     updateDirtyUi();
-                    updateCursor(editorView);
+                    updateCursor(editor.getPosition());
                     setStatus('Saved ' + filePath + '.');
                 } else {
                     setStatus('Saved ' + filePath + '.');
