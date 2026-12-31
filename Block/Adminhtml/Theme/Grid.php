@@ -179,6 +179,11 @@ class Grid extends \Magento\Backend\Block\Widget\Grid\Extended
                         'url' => ['base' => '*/*/edit'],
                         'field' => 'theme_id',
                     ],
+                    [
+                        'caption' => __('Edit Files'),
+                        'url' => ['base' => 'magepowtheme/file/index'],
+                        'field' => 'theme_id',
+                    ],
                 ],
                 'filter' => false,
                 'sortable' => false,

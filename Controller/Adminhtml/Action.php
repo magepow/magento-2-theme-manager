@@ -110,10 +110,6 @@ abstract class Action extends \Magento\Backend\App\Action
 
     protected function _isAllowed()
     {
-        $namespace = (new \ReflectionObject($this))->getNamespaceName();
-        $string = strtolower(str_replace(__NAMESPACE__ . '\\','', $namespace));
-        $action =  explode('\\',(string) $string);
-        $action =  array_shift($action);
-        return $this->_authorization->isAllowed("Magepow_Theme::theme_$action");
+        return $this->_authorization->isAllowed('Magepow_Theme::magepow_theme_index');
     }
 }

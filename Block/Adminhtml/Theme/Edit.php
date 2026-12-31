@@ -104,6 +104,22 @@ class Edit extends \Magento\Backend\Block\Widget\Form\Container
         if ($this->getRequest()->getParam('saveandclose')) {
             $this->_formScripts[] = 'window.close();';
         }
+
+        $themeId = $this->getRequest()->getParam('theme_id');
+        if ($themeId && !$this->getRequest()->getParam('current_theme_id')) {
+            $this->buttonList->add(
+                'edit_files',
+                [
+                    'label' => __('Edit Theme Files'),
+                    'class' => 'action-secondary',
+                    'onclick' => "setLocation('" . $this->getUrl(
+                        'magepowtheme/file/index',
+                        ['theme_id' => $themeId]
+                    ) . "')",
+                ],
+                10
+            );
+        }
     }
 
     /**

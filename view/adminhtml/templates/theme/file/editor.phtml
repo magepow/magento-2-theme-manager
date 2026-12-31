@@ -1,0 +1,73 @@
+<?php
+/** @var \Magepow\Theme\Block\Adminhtml\Theme\File\Editor $block */
+$isReadOnly = $block->isThemeReadOnly() || !$block->canSave();
+?>
+<div id="magepow-theme-file-editor"
+     class="mp-theme-files<?= $isReadOnly ? ' mp-theme-files--readonly' : '' ?>"
+     data-mage-init='{"Magepow_Theme/js/theme-file-editor": <?= $block->escapeHtmlAttr($block->getJsonConfig()) ?>}'>
+
+    <div class="mp-theme-files__header">
+        <div class="mp-theme-files__summary">
+            <h2 class="mp-theme-files__title"><?= $block->escapeHtml($block->getThemeTitle()) ?></h2>
+            <div class="mp-theme-files__theme-path">
+                <span><?= $block->escapeHtml(__('Theme path:')) ?></span>
+                <code><?= $block->escapeHtml($block->getThemePath()) ?></code>
+            </div>
+        </div>
+        <div class="mp-theme-files__badges">
+            <?php if ($isReadOnly): ?>
+                <span class="mp-theme-badge mp-theme-badge--readonly">
+                    <?= $block->escapeHtml(__('Read-only')) ?>
+                </span>
+            <?php endif; ?>
+        </div>
+    </div>
+
+    <div class="mp-theme-files__toolbar">
+        <button type="button" id="mp-theme-save" class="action-primary" disabled="disabled">
+            <span><?= $block->escapeHtml(__('Save File')) ?></span>
+        </button>
+        <button type="button" id="mp-theme-reload" class="action-secondary" disabled="disabled">
+            <span><?= $block->escapeHtml(__('Reload')) ?></span>
+        </button>
+        <button type="button" id="mp-theme-clear-cache" class="action-secondary">
+            <span><?= $block->escapeHtml(__('Clear Cache')) ?></span>
+        </button>
+        <span id="mp-theme-current-path" class="mp-theme-current-path"></span>
+    </div>
+
+    <div class="mp-theme-files__workspace">
+        <aside class="mp-theme-files__sidebar" aria-label="<?= $block->escapeHtmlAttr(__('Theme files')) ?>">
+            <div class="mp-theme-files__filter">
+                <input type="text"
+                       id="mp-theme-file-filter"
+                       class="admin__control-text"
+                       placeholder="<?= $block->escapeHtmlAttr(__('Filter loaded files...')) ?>"
+                       aria-label="<?= $block->escapeHtmlAttr(__('Filter loaded files')) ?>"
+                       autocomplete="off"/>
+            </div>
+            <div id="mp-theme-tree" class="mp-theme-tree" role="tree"></div>
+        </aside>
+
+        <section id="mp-theme-editor-panel" class="mp-theme-files__editor-panel">
+            <div id="mp-theme-editor-empty" class="mp-theme-editor-empty">
+                <span class="mp-theme-editor-empty__icon" aria-hidden="true">&lt;/&gt;</span>
+                <p><?= $block->escapeHtml(__('Select a file from the tree to start editing.')) ?></p>
+            </div>
+            <div class="mp-theme-editor-wrap">
+                <textarea id="mp-theme-editor-textarea" aria-label="<?= $block->escapeHtmlAttr(__('File content')) ?>"></textarea>
+            </div>
+        </section>
+    </div>
+
+    <div class="mp-theme-files__footer">
+        <span id="mp-theme-status" class="mp-theme-status" role="status" aria-live="polite">
+            <?= $block->escapeHtml(__('Loading theme files...')) ?>
+        </span>
+        <span class="mp-theme-files__meta">
+            <span id="mp-theme-language" class="mp-theme-language"></span>
+            <span id="mp-theme-cursor" class="mp-theme-cursor"></span>
+            <span id="mp-theme-dirty" class="mp-theme-dirty"><?= $block->escapeHtml(__('Modified')) ?></span>
+        </span>
+    </div>
+</div>
